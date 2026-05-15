@@ -1,7 +1,9 @@
 package com.thesisos.controller;
 
 import com.thesisos.model.dto.document.DocumentResponse;
+import com.thesisos.model.dto.document.DocumentVersionResponse;
 import com.thesisos.service.DocumentService;
+import com.thesisos.service.DocumentVersionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +19,7 @@ import java.util.UUID;
 public class DocumentController {
 
     private final DocumentService documentService;
+    private final DocumentVersionService documentVersionService;
 
     @PostMapping("/api/projects/{projectId}/documents")
     public ResponseEntity<DocumentResponse> upload(@PathVariable UUID projectId,
@@ -30,6 +33,12 @@ public class DocumentController {
     public ResponseEntity<List<DocumentResponse>> getByProject(@PathVariable UUID projectId,
                                                                 @AuthenticationPrincipal UUID userId) {
         return ResponseEntity.ok(documentService.getByProject(projectId, userId));
+    }
+
+    @GetMapping("/api/documents/{id}/versions")
+    public ResponseEntity<List<DocumentVersionResponse>> getVersions(@PathVariable UUID id,
+                                                                      @AuthenticationPrincipal UUID userId) {
+        return ResponseEntity.ok(documentVersionService.getByDocument(id));
     }
 
     @DeleteMapping("/api/documents/{id}")

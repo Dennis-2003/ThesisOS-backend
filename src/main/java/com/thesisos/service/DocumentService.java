@@ -5,8 +5,10 @@ import com.thesisos.exception.ResourceNotFoundException;
 import com.thesisos.mapper.DocumentMapper;
 import com.thesisos.model.dto.document.DocumentResponse;
 import com.thesisos.model.entity.Document;
+import com.thesisos.model.entity.DocumentVersion;
 import com.thesisos.model.entity.Project;
 import com.thesisos.repository.DocumentRepository;
+import com.thesisos.repository.DocumentVersionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.Loader;
@@ -30,6 +32,7 @@ import java.util.UUID;
 public class DocumentService {
 
     private final DocumentRepository documentRepository;
+    private final DocumentVersionRepository documentVersionRepository;
     private final ProjectService projectService;
     private final FileStorageService fileStorageService;
     private final DocumentMapper documentMapper;
@@ -65,6 +68,12 @@ public class DocumentService {
                 .build();
 
         document = documentRepository.save(document);
+
+        DocumentVersion version = DocumentVersion.builder()
+                .document(document).versionNumber(1)
+                .filePath(storedName).fileSize(file.getSize())
+                .changesSummary("Version inicial").build();
+        documentVersionRepository.save(version);
 
         extractTextAsync(document.getId(), file);
         log.info("PDF subido: {} al proyecto {}", file.getOriginalFilename(), projectId);
