@@ -218,3 +218,9 @@ CREATE INDEX idx_annotations_document ON annotations(document_id);
 CREATE INDEX idx_collab_project ON collaborators(project_id);
 CREATE INDEX idx_milestones_project ON milestones(project_id);
 CREATE INDEX idx_activity_project ON activity_logs(project_id);
+
+ALTER TABLE projects ADD FULLTEXT INDEX ft_projects (title, description);
+ALTER TABLE documents ADD FULLTEXT INDEX ft_documents (file_name, extracted_text);
+ALTER TABLE citations ADD FULLTEXT INDEX ft_citations (formatted_apa, formatted_ieee);
+ALTER TABLE bibliography_entries ADD FULLTEXT INDEX ft_bibliography (title, authors, journal);
+ALTER TABLE research_questions ADD FULLTEXT INDEX ft_questions (question_text);
